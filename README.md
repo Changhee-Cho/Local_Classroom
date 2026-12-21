@@ -1,52 +1,61 @@
 ﻿# Local Classroom
 
-Local Classroom turns folders of local video files into a simple, offline course library. It is intended for lecture videos stored on a USB drive: the app reads the videos in place, keeps their folder structure as the course outline, and stores watch progress separately so a lesson can be resumed later.
+## 프로젝트 소개
 
-## What it does
+Local Classroom은 USB에 저장된 동영상 강의를 폴더별로 정리해 브라우저에서 보는 로컬 강의실입니다. 동영상 파일을 복사하거나 변형하지 않고 원래 위치에서 읽습니다. 시청 위치, 완료 여부, 사용자가 정한 강의 순서는 앱 폴더에 별도로 저장해 이어서 학습할 수 있습니다.
 
-- Opens a local course dashboard with learning summaries grouped by the top-level video folder.
-- Counts a registered course by the distinct folder immediately above its video files, rather than counting every video as a separate course.
-- Shows nested folders as a collapsible outline. Folders start closed to keep large libraries tidy.
-- Sorts numbered chapter folders numerically (`1`, `2`, `10`) and numbered video names in order, including names such as `1_Introduction.mp4` and `2.Lab.mp4`.
-- Lets you drag lessons within their folder to set a custom order. The order is saved without renaming or moving any original files.
-- Saves watch position and last watched time, displays course progress, and marks a video complete after 90% viewing.
-- Opens lessons paused at the saved position. The player has previous and next lesson buttons for the current folder, a visible seek bar, total duration, current position, five-second skip controls, arrow-key seeking, and Space to play or pause.
-- Lets you hide a video, remove a registered folder, or clear all registered folders from the app. These actions never delete or modify the original videos.
-- Creates a portable launcher file from the dashboard. The launcher searches drive letters for the Local Classroom folder, so it can still find the USB after its drive letter changes.
+앱은 인터넷이나 외부 패키지에 의존하지 않습니다. 단, 로컬 웹 서버를 실행하기 위해 Windows PC에 Python 3가 설치되어 있어야 합니다.
 
-## Start Local Classroom
+## 주요 기능
 
-Copy the complete `outputs` folder to the USB drive. Double-click `시작.bat` to start the local server and open the dashboard in your browser. Do not open `index.html` directly; the site needs the local server to read video files and save progress.
+- 최상위 동영상 폴더별 학습 대시보드와 최근 수강 강의 바로가기
+- 폴더 선택창으로 강의 디렉토리 등록 및 여러 경로 관리
+- 상위 폴더와 하위 폴더를 접고 펼치는 강의 목차
+- 강의가 많은 경우를 위한 전체 목차 접기와 넓은 재생 화면
+- 숫자가 붙은 폴더와 동영상의 숫자 기준 정렬
+- 같은 폴더 안에서 드래그해 강의 순서를 정하고 저장
+- 이어보기, 수강률, 최근 학습 날짜, 영상 전체 길이와 마지막 위치 표시
+- 이전 강의와 다음 강의 이동
+- 재생 막대 클릭 탐색, 좌우 화살표 5초 이동, 스페이스바 재생 전환
+- 강의 목록에서 항목이나 경로를 제거하고 학습 기록 초기화
+- 드라이브 문자가 달라져도 찾을 수 있는 USB 실행 바로가기 생성
 
-Python 3 must be installed on the Windows computer. The launcher uses `pythonw.exe`, so the server runs without leaving a Command Prompt window open. Use the **강의실 종료** button in the page to stop it.
+강의 개수는 영상 파일 수가 아니라 영상 파일이 들어 있는 바로 위 폴더 수로 셉니다. 예를 들어 한 폴더에 영상이 12개 있으면 등록 강의는 1개로 계산합니다.
 
-## Add video folders
+## 실행 방법
 
-From the dashboard, choose **경로 추가**. A Windows folder picker opens; select the folder that contains the videos. Local Classroom scans that folder and its subfolders. Add more folders the same way if your lectures are stored in separate locations.
+1. `outputs` 폴더 전체를 USB에 복사합니다.
+2. USB에서 `시작.bat`을 실행합니다.
+3. 브라우저가 열리면 첫 사용 시 **경로 추가**를 눌러 동영상 폴더를 선택합니다.
+4. **강의 보기**에서 폴더를 열고 강의를 선택합니다.
 
-Choose **강의 보기** to open the player and course outline. Click a folder name to expand it. The outline starts collapsed; the arrow control beside the course list can collapse the whole list, and the button beside the player title brings it back. When collapsed, the video player uses the available browser width.
+`index.html`을 직접 열면 안 됩니다. 영상 읽기와 학습 기록 저장을 위해 로컬 서버가 필요합니다. `시작.bat`은 창이 남지 않는 `pythonw.exe`로 서버를 실행합니다. 종료할 때는 화면의 **강의실 종료** 버튼을 누릅니다.
 
-The dashboard's **최근 강의 이어보기** button opens the lesson with the most recent watch activity. Course rows show progress, total duration, and the last saved position in minutes and seconds.
+동영상 폴더를 등록할 때는 영상이 모여 있는 상위 폴더를 선택하면 됩니다. 그 아래의 하위 폴더 구조가 강의 목차에 반영됩니다. 폴더 이름과 파일 이름이 `1`, `2`, `10`처럼 숫자로 시작하면 숫자 순으로 정렬합니다. 강의 순서를 직접 바꾸면 드래그로 정한 순서가 우선합니다.
 
-## Use the USB on another computer
+강의를 누르면 자동 재생하지 않고 저장된 위치에서 멈춰 있습니다. 재생 버튼이나 스페이스바로 시작하세요. `←`와 `→` 키는 각각 5초 이동입니다. 영상이 끝나기 전 90% 이상 시청하면 완료로 처리합니다.
 
-Keep the app and video folders together on the USB if you want the registered paths to survive a drive-letter change. Local Classroom stores paths relative to its own folder whenever the selected folder is on the same drive. Preserve the same folder layout when moving the USB between computers.
+## USB를 다른 PC에서 사용할 때
 
-The **바로가기 만들기** button saves a small `.bat` launcher wherever you choose. It searches drive letters for the app folder, which lets you save the shortcut on the USB or another location and use it after the USB letter changes. Keep the app folder name and its location on the USB unchanged for the shortcut to find it.
+앱과 동영상 폴더를 같은 USB에 두면 등록 경로는 앱 위치 기준 상대 경로로 저장됩니다. USB 드라이브 문자가 `F:`에서 `G:`로 바뀌어도 앱과 영상 폴더의 상대적인 위치가 같으면 경로가 유지됩니다. 두 폴더의 배치를 바꾸면 강의 폴더를 다시 등록하세요.
 
-A computer without Python 3 cannot run this version. A Python-free version would need to be packaged as a separate executable.
+대시보드의 **바로가기 만들기**는 원하는 위치에 `.bat` 바로가기 파일을 저장합니다. 이 파일은 드라이브 문자를 순서대로 찾아 Local Classroom을 실행하므로 USB의 문자가 바뀐 뒤에도 쓸 수 있습니다. 앱 폴더 이름과 USB 안의 위치는 바꾸지 마세요.
 
-## Data and original files
+Python 3가 설치되지 않은 PC에서는 현재 버전을 실행할 수 없습니다. Python을 포함한 단일 실행 파일이 필요하다면 별도로 패키징해야 합니다.
 
-The app creates these files beside `시작.bat`:
+## 원본 파일과 기록
 
-| File | Purpose |
+강의 한 개 제거, 등록 폴더 제거, 전체 목록 비우기는 Local Classroom의 설정만 바꿉니다. 원본 영상이나 폴더를 삭제하거나 수정하지 않습니다. 학습 기록 초기화는 시청 위치와 완료 기록만 지웁니다.
+
+앱 폴더에는 다음 데이터 파일이 생성됩니다.
+
+| 파일 | 저장 내용 |
 | --- | --- |
-| `강의경로.json` | Registered folder locations and videos hidden from the course list |
-| `학습기록.json` | Per-video watch position, completion status, and last watched time |
+| `강의경로.json` | 등록한 폴더, 목록에서 숨긴 강의, 사용자 지정 강의 순서 |
+| `학습기록.json` | 영상별 시청 위치, 완료 여부, 마지막 수강 시각 |
 
-The original video folders are read-only from Local Classroom's point of view. Clearing learning records only resets `학습기록.json`. Removing a course or folder only changes the app's list configuration.
+USB를 옮길 때 이 파일들도 앱과 함께 보관하면 등록 경로와 학습 기록을 이어서 사용할 수 있습니다.
 
-## Supported video files
+## 지원 영상 형식
 
-The library scans `.mp4`, `.m4v`, `.webm`, `.ogv`, and `.mov` files. Playback depends on the codecs supported by the browser on that computer. No internet connection or external Python package is needed.
+`.mp4`, `.m4v`, `.webm`, `.ogv`, `.mov`를 검색합니다. 실제 재생 여부는 사용하는 브라우저가 해당 영상 코덱을 지원하는지에 따라 다릅니다.
