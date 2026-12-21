@@ -1,7 +1,7 @@
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote
-import json, mimetypes, threading, webbrowser, time, os
+import json, mimetypes, threading, webbrowser, time, os, re
 
 ROOT = Path(__file__).resolve().parent
 STATE = ROOT / '학습기록.json'
@@ -57,11 +57,11 @@ class Handler(SimpleHTTPRequestHandler):
                 folders.append({'index':idx,'path':str(root),'name':root.name})
                 for p in root.rglob('*'):
                     if p.is_file() and p.suffix.lower() in VIDEO_EXT:
-                        rel=p.relative_to(root).as_posix(); prefix=p.stem.split('_',1)[0].split('.',1)[0]
-                        num=int(prefix) if prefix.isdigit() else 999999
+                        rel=p.relative_to(root).as_posix(); match=re.match(r'^\s*(\d+(?:[._-]\d+)*)',p.stem)
+                        order=[int(x) for x in re.findall(r'\d+',match.group(1))] if match else []
                         folder=p.parent.relative_to(root).as_posix()
-                        items.append({'id':f'{idx}:{rel}','name':p.stem,'folder':(root.name+('/'+folder if folder!='.' else '')),'group':f'{idx}:{p.parent.relative_to(root).as_posix()}','order':num,'file':rel,'root':idx,'size':p.stat().st_size})
-            items.sort(key=lambda x:(x['root'],x['group'].casefold(),x['order'],x['name'].casefold()))
+                        items.append({'id':f'{idx}:{rel}','name':p.stem,'folder':(root.name+('/'+folder if folder!='.' else '')),'group':f'{idx}:{p.parent.relative_to(root).as_posix()}','order':order,'file':rel,'root':idx,'size':p.stat().st_size})
+            items.sort(key=lambda x:(x['root'],x['group'].casefold(),0 if x['order'] else 1,x['order'],x['name'].casefold()))
             hidden_ids=hidden(); items=[x for x in items if x['id'] not in hidden_ids]
             return self.reply(200, {'courses':items,'state':load_state(),'folders':folders,'lesson_order':lesson_order()})
         if self.path.startswith('/media/'):
@@ -72,7 +72,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.stream(p)
         return super().do_GET()
     def do_POST(self):
-        if self.path not in ('/api/state','/api/roots','/api/browse','/api/remove','/api/shutdown','/api/shortcut','/api/order'): return self.send_error(404)
+        if self.path not in ('/api/state','/api/roots','/api/browse','/api/remove','/api/shutdown','/api/order'): return self.send_error(404)
         try:
             n=int(self.headers.get('Content-Length','0')); data=json.loads(self.rfile.read(n)) if n else {}
             if self.path=='/api/shutdown':
@@ -84,18 +84,6 @@ class Handler(SimpleHTTPRequestHandler):
                 if not isinstance(order,list) or any(not isinstance(x,str) for x in order): return self.reply(400, {'error':'잘못된 강의 순서입니다.'})
                 save_config(roots(),hidden(),order)
                 return self.reply(200, {'ok':True})
-            if self.path=='/api/shortcut':
-                import tkinter as tk
-                from tkinter import filedialog
-                win=tk.Tk(); win.withdraw(); win.attributes('-topmost',True)
-                try: chosen=filedialog.asksaveasfilename(parent=win,title='Local Classroom 바로가기 저장',initialdir=str(ROOT),initialfile='Local Classroom 바로가기.bat',defaultextension='.bat',filetypes=[('Windows 바로가기 배치 파일','*.bat')])
-                finally: win.destroy()
-                if not chosen: return self.reply(200, {'cancelled':True})
-                dest=Path(chosen); relative=ROOT.relative_to(ROOT.anchor).as_posix().replace('/','\\')
-                letters=' '.join('ABCDEFGHIJKLMNOPQRSTUVWXYZ')
-                script='@echo off\r\nchcp 65001 >nul\r\nfor %%D in ('+letters+') do (\r\n  if exist "%%D:\\'+relative+'\\시작.bat" (\r\n    start "" "%%D:\\'+relative+'\\시작.bat"\r\n    exit /b 0\r\n  )\r\n)\r\necho Local Classroom USB를 찾을 수 없습니다.\r\npause\r\n'
-                dest.write_text(script,encoding='utf-8')
-                return self.reply(200, {'ok':True,'portable':True})
             if self.path=='/api/browse':
                 import tkinter as tk
                 from tkinter import filedialog
