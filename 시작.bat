@@ -1,10 +1,18 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
-where py >nul 2>nul
-if %errorlevel%==0 (py -3 server.py) else (python server.py)
-if errorlevel 1 (
-  echo.
-  echo Python 3를 찾을 수 없습니다. Python이 설치된 PC에서 다시 실행해 주세요.
-  pause
-)
+where pythonw.exe >nul 2>nul
+if not errorlevel 1 goto use_pythonw
+where pyw.exe >nul 2>nul
+if not errorlevel 1 goto use_pyw
+echo Python 3 is required. Install Python 3 and run this file again.
+pause
+exit /b 1
+
+:use_pythonw
+start "" pythonw.exe "%~dp0server.py"
+exit /b 0
+
+:use_pyw
+start "" pyw.exe -3 "%~dp0server.py"
+exit /b 0
